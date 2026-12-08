@@ -41,7 +41,11 @@ void main() {
     expect(find.byType(PhoneFrame), findsOneWidget);
 
     // Pick another design: the phone flips to it.
+    // Scroll the sidebar so the tile is on screen, then tap it.
+    await tester.ensureVisible(find.text('Ledger'));
+    await tester.pump();
     await tester.tap(find.text('Ledger'));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Wallet'), findsOneWidget);
   });
@@ -77,6 +81,7 @@ void main() {
     useScreen(tester, const Size(390, 844));
     await tester.pumpWidget(open('Cube'));
     await tester.tap(find.text('Next'));
+    await tester.pump(); // animation starts on this frame
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Code with AI'), findsOneWidget);
   });
@@ -86,6 +91,7 @@ void main() {
     await tester.pumpWidget(open('Holo'));
     expect(find.text('PRO'), findsOneWidget);
     await tester.tap(find.text('PRO'));
+    await tester.pump(); // animation starts on this frame
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Member since 2026 · techyzncode.com'), findsOneWidget);
   });
