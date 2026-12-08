@@ -1,0 +1,24 @@
+# pubspec.yaml is the "ID card" of a Flutter project: its name, version,
+# which Dart/Flutter versions it needs, and which packages it uses.
+name: flutter_ui_designs
+description: Premium Flutter UI designs by Techyzncode, every widget explained.
+publish_to: none          # this is an app, not a package for pub.dev
+
+version: 1.0.0+1          # 1.0.0 = version users see, +1 = internal build number
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"   # Dart 3.6 ships with Flutter 3.27 (needed for Color.withValues)
+
+# Zero third-party packages on purpose: everything here is pure Flutter,
+# so you can copy any screen into your own app without installing anything.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0   # the official recommended lint rules
+
+flutter:
+  uses-material-design: true   # gives us the Icons.* font

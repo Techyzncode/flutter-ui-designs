@@ -1,0 +1,8 @@
+# Lint rules = automatic code review. `flutter analyze` reads this file.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_const_constructors: true      # const widgets are built once and reused → faster
+    prefer_single_quotes: true
+    sort_child_properties_last: true     # `child:` at the end reads like a tree
