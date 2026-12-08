@@ -171,9 +171,19 @@ class _BalanceCard extends StatelessWidget {
               ),
               const SizedBox(height: Space.lg),
               Row(
+                // spaceBetween pushes the card number to the right edge.
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _Pill(icon: Icons.arrow_upward_rounded, text: '+12.4% this month', color: const Color(0xFF34D399)),
-                  const Spacer(),
+                  // Flexible lets the pill shrink if the screen is narrow,
+                  // instead of pushing the card number off the edge.
+                  Flexible(
+                    child: _Pill(
+                      icon: Icons.arrow_upward_rounded,
+                      text: '+12.4% this month',
+                      color: const Color(0xFF34D399),
+                    ),
+                  ),
+                  const SizedBox(width: Space.md),
                   const Text('•••• 4417', style: TextStyle(color: Colors.white60, letterSpacing: 1.5)),
                 ],
               ),
@@ -201,7 +211,14 @@ class _Pill extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
-          Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+          // Flexible + ellipsis: the label cuts to "+12.4% th…" instead of overflowing.
+          Flexible(
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
