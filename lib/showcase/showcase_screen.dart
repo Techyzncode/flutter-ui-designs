@@ -80,8 +80,11 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> with TickerProviderStat
           children: [
             Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle)),
             const SizedBox(width: 10),
-            const Text('TECHYZNCODE · FLUTTER UI LAB',
-                style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2.4)),
+            const Flexible(
+              child: Text('TECHYZNCODE · FLUTTER UI LAB',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2.4)),
+            ),
           ],
         ),
         const SizedBox(height: 22),
