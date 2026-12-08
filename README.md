@@ -16,14 +16,20 @@
 
 ## The designs
 
+Open the [live demo](https://techyzncode.github.io/flutter-ui-designs/) **on a laptop**: every design runs inside a 3D phone that tilts with your mouse and flips when you switch. On a phone, you get the full-screen gallery.
+
 | # | Design | Screen | What you'll learn |
 |---|---|---|---|
-| 01 | **Wander** | Travel booking home | `PageView` with peeking cards, animated chips, `Stack` + `Positioned`, page dots |
-| 02 | **Quest** | Gamified habit tracker | State in a list, derived values (XP → level), `TweenAnimationBuilder`, `AnimatedSwitcher`, `SnackBar` |
-| 03 | **Ledger** | Finance dashboard | **`CustomPainter`** line chart with Bézier curves + gradient fill, a custom segmented toggle |
-| 04 | **Glass** | Glassmorphism login | `BackdropFilter` blur, `Form` validation, show/hide password, loading button |
+| 01 | **Orbit** 🆕 | 3D album carousel | Real 3D with `Matrix4` + perspective, sin/cos ring layout, drag-to-spin with snap, spinning vinyl |
+| 02 | **Holo** 🆕 | Tilt-to-shine 3D card | 3D tilt from drag, spring-back physics, holographic sheen, card flip |
+| 03 | **Cube** 🆕 | 3D cube onboarding | `PageController.page` → cube rotation, float animation, animated dots |
+| 04 | **Wander** | Travel booking home | `PageView` with peeking cards, animated chips, `Stack` + `Positioned` |
+| 05 | **Quest** | Gamified habit tracker | Derived state (XP → level), `TweenAnimationBuilder`, `AnimatedSwitcher` |
+| 06 | **Ledger** | Finance dashboard | `CustomPainter` Bézier chart with gradient fill, segmented toggle |
+| 07 | **Glass** | Glassmorphism login | `BackdropFilter`, `Form` validation, loading button |
+| ⭐ | **Showcase** | The 3D phone itself | `MouseRegion` tilt, 3D flip `AnimatedSwitcher`, nested `Navigator` + `MediaQuery` |
 
-**Zero packages.** Everything is plain Flutter, so you can copy any single file into your project and it just works.
+**Zero packages.** Everything is plain Flutter, so you can copy any folder into your project and it just works.
 
 ## How the code teaches
 
@@ -59,31 +65,54 @@ flutter test            # run the widget tests
 
 ```
 lib/
-├── main.dart                     ← app entry: theme + first screen
-├── theme/app_colors.dart         ← brand colours + spacing scale (one source of truth)
-├── gallery/gallery_screen.dart   ← home: list of designs (data-driven)
+├── main.dart                     ← app entry; picks showcase (wide) or gallery (phone)
+├── core/design_info.dart         ← what a design "card" contains
+├── theme/app_colors.dart         ← brand colours + spacing scale
+├── showcase/                     ← laptop view: sidebar + 3D phone frame
+├── gallery/                      ← phone view: list of designs
 └── designs/
-    ├── travel/travel_screen.dart
-    ├── habit/habit_screen.dart
-    ├── finance/finance_screen.dart
-    └── login/login_screen.dart
-test/widget_test.dart             ← opens every screen + tests interactions
+    ├── registry.g.dart           ← GENERATED list of every design folder
+    ├── orbit/  holo/  cube/      ← 3D designs
+    └── travel/ habit/ finance/ login/
+tool/generate_registry.dart       ← scans lib/designs/ and writes registry.g.dart
+test/widget_test.dart             ← every design + showcase + interactions
 .github/workflows/flutter.yml     ← analyze → test → build web → deploy to Pages
 ```
 
 ## Automation
 
 ```
-push ──► analyze ──► test ──► (main only) flutter build web ──► GitHub Pages
+push ──► generate registry ──► analyze ──► test ──► (main only) flutter build web ──► GitHub Pages
 ```
 
 Every push is checked automatically. Every push to `main` re-deploys the [live demo](https://techyzncode.github.io/flutter-ui-designs/). The workflow is commented line by line, with a full walkthrough in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
-## Add your own design (3 steps)
+## Add your own design (drop-in)
 
-1. Create `lib/designs/<name>/<name>_screen.dart` with a widget.
-2. Add one `DesignEntry(...)` to the `designs` list in `gallery_screen.dart`.
-3. Push. Tests run, and the live demo updates.
+Every design is a **folder**. The gallery finds folders automatically:
+
+```
+lib/designs/
+└── my_design/
+    ├── my_design_screen.dart   ← your screen (any widget)
+    └── design.dart             ← its card: title, colours, tags, order
+```
+
+```dart
+// lib/designs/my_design/design.dart
+final design = DesignInfo(
+  title: 'Nova',
+  subtitle: 'My crazy new screen',
+  tags: ['Hero', 'Shaders'],
+  icon: Icons.bolt_rounded,
+  colors: [Color(0xFF22D3EE), Color(0xFF6366F1)],
+  order: 80,                 // position in the gallery
+  darkStatusBar: true,       // white clock in the phone frame
+  builder: (_) => const MyDesignScreen(),
+);
+```
+
+Then push. CI runs `dart run tool/generate_registry.dart`, which writes `lib/designs/registry.g.dart` with every folder. Your design appears in the gallery, inside the 3D phone, and gets its own widget test. Run that command locally too, to see it before pushing.
 
 ---
 
