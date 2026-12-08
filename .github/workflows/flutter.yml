@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Flutter CI + free hosting.
+#   1. On every push / PR: analyze the code and run the widget tests.
+#   2. On pushes to main: build the app for the web and publish it to
+#      GitHub Pages → https://techyzncode.github.io/flutter-ui-designs/
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: Flutter
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true          # a newer push replaces an older, unfinished run
+
+jobs:
+  # ── Job 1: check quality ────────────────────────────────────────────────────
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2    # community action, used by most Flutter repos
+        with:
+          channel: stable
+          cache: true                       # keep the SDK between runs (saves ~1 min)
+
+      # This repo only stores the code we wrote (lib/, test/, pubspec.yaml).
+      # `flutter create .` generates the platform folders (web/, android/...)
+      # that are missing. It never overwrites files that already exist.
+      - name: Generate platform folders
+        run: flutter create --platforms=web --project-name flutter_ui_designs .
+
+      - run: flutter pub get                # download packages listed in pubspec.yaml
+      - run: flutter analyze --no-fatal-infos   # lint; style hints don't fail the build
+      - run: flutter test                   # widget tests in test/
+
+  # ── Job 2: build the web app (main branch only) ─────────────────────────────
+  build-web:
+    needs: test                             # only build if the tests passed
+    if: github.ref == 'refs/heads/main'     # skip for other branches and PRs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=web --project-name flutter_ui_designs .
+      - run: flutter pub get
+
+      # --base-href must match the repo name, because Pages serves project sites
+      # from /<repo-name>/ instead of the domain root.
+      - name: Build for the web
+        run: flutter build web --release --base-href /${{ github.event.repository.name }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  # ── Job 3: publish ──────────────────────────────────────────────────────────
+  deploy:
+    needs: build-web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
