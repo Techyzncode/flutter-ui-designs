@@ -165,20 +165,31 @@ class _CardFront extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('TECHYZNCODE', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),
-              Spacer(),
+              Expanded(
+                child: Text('TECHYZNCODE',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),
+              ),
               Icon(Icons.contactless_rounded, color: Colors.white70),
             ],
           ),
           Spacer(),
           _Chip(),
-          SizedBox(height: 14),
-          Text('5412  ••••  ••••  4417',
-              style: TextStyle(color: Colors.white, fontSize: 19, letterSpacing: 2, fontWeight: FontWeight.w600)),
+          SizedBox(height: 10),
+          // FittedBox.scaleDown: shrink the number if it's too wide, never wrap it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text('5412  ••••  ••••  4417',
+                style: TextStyle(color: Colors.white, fontSize: 19, letterSpacing: 2, fontWeight: FontWeight.w600)),
+          ),
           SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: Text('ABHISHEK TYAGI', style: TextStyle(color: Colors.white70, letterSpacing: 1.5))),
+              Expanded(
+                child: Text('ABHISHEK TYAGI',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white70, letterSpacing: 1.5)),
+              ),
               Text('PRO', style: TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.w900, fontSize: 18)),
             ],
           ),
