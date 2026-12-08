@@ -1,69 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../designs/finance/finance_screen.dart';
-import '../designs/habit/habit_screen.dart';
-import '../designs/login/login_screen.dart';
-import '../designs/travel/travel_screen.dart';
+import '../core/design_info.dart';
+import '../designs/registry.g.dart';
 import '../theme/app_colors.dart';
 
-/// A small data class describing one design in the gallery.
+/// The phone-sized gallery: a scrollable list of every design.
+/// On wide screens, main.dart shows ShowcaseScreen (the 3D phone) instead.
 ///
-/// Keeping data (title, colours...) separate from UI (the card widget) means
-/// adding a new design = adding ONE entry to the list below. No UI code changes.
-class DesignEntry {
-  const DesignEntry({
-    required this.title,
-    required this.subtitle,
-    required this.tags,
-    required this.icon,
-    required this.colors,
-    required this.builder,
-  });
-
-  final String title;
-  final String subtitle;
-  final List<String> tags;
-  final IconData icon;
-  final List<Color> colors; // two colours for the preview gradient
-  final WidgetBuilder builder; // a function that builds the screen when tapped
-}
-
-/// The list of all designs. `final` (not const) because builders are closures.
-final designs = <DesignEntry>[
-  DesignEntry(
-    title: 'Wander',
-    subtitle: 'Travel booking home',
-    tags: ['PageView', 'Chips', 'Hero cards'],
-    icon: Icons.flight_takeoff_rounded,
-    colors: [Color(0xFF0F766E), Color(0xFF5EEAD4)],
-    builder: (_) => const TravelScreen(),
-  ),
-  DesignEntry(
-    title: 'Quest',
-    subtitle: 'Gamified habit tracker',
-    tags: ['State', 'Animations', 'XP bar'],
-    icon: Icons.local_fire_department_rounded,
-    colors: [Color(0xFF7C3AED), Color(0xFFF472B6)],
-    builder: (_) => const HabitScreen(),
-  ),
-  DesignEntry(
-    title: 'Ledger',
-    subtitle: 'Finance dashboard',
-    tags: ['CustomPainter', 'Charts', 'Dark card'],
-    icon: Icons.account_balance_wallet_rounded,
-    colors: [Color(0xFF111111), Color(0xFF52525B)],
-    builder: (_) => const FinanceScreen(),
-  ),
-  DesignEntry(
-    title: 'Glass',
-    subtitle: 'Glassmorphism login',
-    tags: ['BackdropFilter', 'Form', 'Validation'],
-    icon: Icons.lock_rounded,
-    colors: [Color(0xFFE8692E), Color(0xFFFBBF24)],
-    builder: (_) => const LoginScreen(),
-  ),
-];
-
+/// The list comes from `designs` in lib/designs/registry.g.dart, which is
+/// generated from the folders in lib/designs/. Add a folder → it shows up here.
 class GalleryScreen extends StatelessWidget {
   const GalleryScreen({super.key});
 
@@ -97,7 +42,7 @@ class GalleryScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.md),
                 const Text(
-                  'Tap a design to open it. Every widget is explained in the source code.',
+                  'Tap a design to open it. Every widget is explained in the source code. Open this on a laptop to see each one in a 3D phone.',
                   style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
                 ),
                 const SizedBox(height: Space.xxl),
@@ -148,7 +93,7 @@ class _Eyebrow extends StatelessWidget {
 
 class _DesignCard extends StatelessWidget {
   const _DesignCard({required this.design, required this.number});
-  final DesignEntry design;
+  final DesignInfo design;
   final int number;
 
   @override
