@@ -26,7 +26,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2    # community action, used by most Flutter repos
@@ -41,6 +41,9 @@ jobs:
         run: flutter create --platforms=web --project-name flutter_ui_designs .
 
       - run: flutter pub get                # download packages listed in pubspec.yaml
+      # Rebuild lib/designs/registry.g.dart from the folders in lib/designs/,
+      # so a new design folder is picked up automatically.
+      - run: dart run tool/generate_registry.dart
       - run: flutter analyze --no-fatal-infos   # lint; style hints don't fail the build
       - run: flutter test                   # widget tests in test/
 
@@ -50,13 +53,14 @@ jobs:
     if: github.ref == 'refs/heads/main'     # skip for other branches and PRs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
       - run: flutter create --platforms=web --project-name flutter_ui_designs .
       - run: flutter pub get
+      - run: dart run tool/generate_registry.dart
 
       # --base-href must match the repo name, because Pages serves project sites
       # from /<repo-name>/ instead of the domain root.
