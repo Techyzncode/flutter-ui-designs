@@ -86,8 +86,15 @@ class _HabitScreenState extends State<HabitScreen> {
           const SizedBox(height: Space.xl),
           Row(
             children: [
-              const Text('Daily quests', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-              const Spacer(), // Spacer pushes the next widget to the far right
+              // Expanded takes the free space (pushing the counter to the right)
+              // and lets the title shrink with "…" on very narrow screens.
+              const Expanded(
+                child: Text(
+                  'Daily quests',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+              ),
               Text('$_doneCount/${_habits.length} done', style: const TextStyle(color: AppColors.muted)),
             ],
           ),
