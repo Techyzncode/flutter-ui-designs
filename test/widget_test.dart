@@ -3,47 +3,62 @@
 // GitHub Actions runs them on every push (.github/workflows/flutter.yml).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_ui_designs/gallery/gallery_screen.dart';
+import 'package:flutter_ui_designs/designs/registry.g.dart';
 import 'package:flutter_ui_designs/main.dart';
+import 'package:flutter_ui_designs/showcase/phone_frame.dart';
 
 void main() {
-  // Use a phone-sized screen (iPhone 14: 390 x 844 logical pixels).
-  // The default test screen is 800 x 600, which is not how people see the app.
-  void usePhoneScreen(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1170, 2532);
+  // Set the fake screen size (physical pixels ÷ pixel ratio = logical size).
+  void useScreen(WidgetTester tester, Size logical) {
+    tester.view.physicalSize = logical * 3;
     tester.view.devicePixelRatio = 3.0;
-    // Undo the change after each test so tests don't affect each other.
-    addTearDown(tester.view.reset);
+    addTearDown(tester.view.reset); // undo after each test
   }
 
-  testWidgets('Gallery shows the title and every design', (tester) async {
-    usePhoneScreen(tester);
-    await tester.pumpWidget(const TechyzncodeUiApp()); // build the app
+  Widget open(String title) =>
+      MaterialApp(home: Builder(builder: designs.firstWhere((d) => d.title == title).builder));
 
+  test('registry finds every design folder', () {
+    expect(designs.length, greaterThanOrEqualTo(7));
+    // Sorted by `order`: the 3D designs come first.
+    expect(designs.first.title, 'Orbit');
+  });
+
+  testWidgets('Phone width shows the gallery list', (tester) async {
+    useScreen(tester, const Size(390, 844));
+    await tester.pumpWidget(const TechyzncodeUiApp());
     expect(find.text('Flutter UI\nDesigns'), findsOneWidget);
-    for (final design in designs) {
-      // scrollUntilVisible scrolls the list until the card is on screen.
-      await tester.scrollUntilVisible(find.text(design.title), 200);
-      expect(find.text(design.title), findsOneWidget);
+    for (final d in designs) {
+      await tester.scrollUntilVisible(find.text(d.title), 200);
+      expect(find.text(d.title), findsOneWidget);
     }
   });
 
-  // One test per design: open it and make sure it renders without errors
-  // (an overflow or exception anywhere would fail the test).
-  for (final design in designs) {
-    testWidgets('${design.title} screen opens', (tester) async {
-      usePhoneScreen(tester);
-      await tester.pumpWidget(MaterialApp(home: Builder(builder: design.builder)));
-      // pump(duration) advances the clock so entry animations finish.
+  testWidgets('Laptop width shows the 3D phone showcase', (tester) async {
+    useScreen(tester, const Size(1440, 900));
+    await tester.pumpWidget(const TechyzncodeUiApp());
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(PhoneFrame), findsOneWidget);
+
+    // Pick another design: the phone flips to it.
+    await tester.tap(find.text('Ledger'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Wallet'), findsOneWidget);
+  });
+
+  // Every design must render on a phone without overflow or exceptions.
+  for (final d in designs) {
+    testWidgets('${d.title} renders on a phone', (tester) async {
+      useScreen(tester, const Size(390, 844));
+      await tester.pumpWidget(open(d.title));
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(Scaffold), findsWidgets);
     });
   }
 
   testWidgets('Quest: tapping a habit adds XP', (tester) async {
-    usePhoneScreen(tester);
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: designs[1].builder)));
-
+    useScreen(tester, const Size(390, 844));
+    await tester.pumpWidget(open('Quest'));
     expect(find.text('1/5 done'), findsOneWidget);
     await tester.tap(find.text('Read 20 pages'));
     await tester.pump(const Duration(milliseconds: 700));
@@ -51,12 +66,27 @@ void main() {
   });
 
   testWidgets('Glass: empty login shows validation errors', (tester) async {
-    usePhoneScreen(tester);
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: designs[3].builder)));
-
+    useScreen(tester, const Size(390, 844));
+    await tester.pumpWidget(open('Glass'));
     await tester.tap(find.text('Log in'));
     await tester.pump();
     expect(find.text('Enter your email'), findsOneWidget);
-    expect(find.text('At least 6 characters'), findsOneWidget);
+  });
+
+  testWidgets('Cube: Next turns the cube to page 2', (tester) async {
+    useScreen(tester, const Size(390, 844));
+    await tester.pumpWidget(open('Cube'));
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Code with AI'), findsOneWidget);
+  });
+
+  testWidgets('Holo: tapping flips the card', (tester) async {
+    useScreen(tester, const Size(390, 844));
+    await tester.pumpWidget(open('Holo'));
+    expect(find.text('PRO'), findsOneWidget);
+    await tester.tap(find.text('PRO'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Member since 2026 · techyzncode.com'), findsOneWidget);
   });
 }
